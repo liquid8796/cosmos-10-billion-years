@@ -1,0 +1,29 @@
+{
+  "name": "ten-billion-years",
+  "version": "1.1.0",
+  "private": true,
+  "description": "An interactive, scroll-driven cosmic short film with procedural sound: the life of a star, from a cold cloud to the supernova that made you.",
+  "keywords": [
+    "webgl",
+    "three.js",
+    "scrollytelling",
+    "web-audio",
+    "generative",
+    "interactive",
+    "creative-coding"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes serve public -l 3000",
+    "serve": "npx --yes serve public -l 3000",
+    "build": "bash build.sh",
+    "deploy": "npx --yes vercel deploy --prod"
+  },
+  "browserslist": [
+    "last 2 Chrome versions",
+    "last 2 Firefox versions",
+    "last 2 Safari versions",
+    "last 2 Edge versions"
+  ]
+}

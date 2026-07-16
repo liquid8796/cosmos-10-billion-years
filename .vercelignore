@@ -1,0 +1,6 @@
+# keep the deploy upload lean (build inputs in src/ and build/ must stay)
+_shots/
+node_modules/
+.git/
+*.log
+.DS_Store

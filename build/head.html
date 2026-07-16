@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05050d">
+<meta name="version" content="1.1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305050d'/%3E%3Cpath d='M16 5l2.4 7.6L26 15l-7.6 2.4L16 25l-2.4-7.6L6 15l7.6-2.4z' fill='%238899cc'/%3E%3C/svg%3E">
+<title>Ten Billion Years — you are made of stars</title>
+<meta name="description" content="A scroll-driven, sound-on cosmic short film: the cloud, the collapse, a galaxy, first light, the swelling, the fuel running out, a supernova — ending on the word you.">
+<meta property="og:title" content="Ten Billion Years">
+<meta property="og:description" content="Scroll through the life of a star, from a cold cloud to the supernova that made you.">
+<meta property="og:type" content="website">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400;1,9..144,500&family=Space+Grotesk:wght@300;400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+:root{
+  --ink:#05050d;
+  --paper:#f5f2ea;
+  --accent:#8899cc;
+  --font-display:"Fraunces",Georgia,"Times New Roman",serif;
+  --font-ui:"Space Grotesk",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ink);-webkit-text-size-adjust:100%}
+body{
+  background:var(--ink);color:var(--paper);
+  font-family:var(--font-ui);
+  overflow-x:hidden;min-height:100vh;
+  text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;
+}
+body.locked{overflow:hidden;height:100vh}
+
+/* scroll length: everything visible is fixed; this spacer creates the timeline */
+#scroll{position:relative;height:1150vh;z-index:1;pointer-events:none}
+
+/* the WebGL stage (wrapped so it can shake during the supernova) */
+#shake{position:fixed;inset:0;z-index:0;will-change:transform}
+#webgl{position:absolute;inset:0}
+#webgl canvas{display:block;width:100%!important;height:100%!important}
+
+#vignette{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 52%,rgba(2,2,10,.55) 100%)}
+#grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+
+/* supernova flash sits above the story so it blinds the words too */
+#flash{position:fixed;inset:0;z-index:8;pointer-events:none;background:#fff;opacity:0}
+
+/* ---------------- narrative ---------------- */
+#story{position:fixed;inset:0;z-index:5;pointer-events:none}
+.beat{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(90vw,880px);text-align:center;opacity:0;will-change:opacity,transform}
+.beat.above{top:22%}
+.beat.below{top:79%}
+.beat .lead{font-family:var(--font-display);font-weight:300;font-style:italic;
+  font-size:clamp(1.35rem,3.4vw,2.55rem);line-height:1.2;
+  color:var(--paper);text-shadow:0 0 44px var(--accent),0 0 6px rgba(0,0,0,.5)}
+.beat .lead.dim{color:rgba(245,242,234,.62);text-shadow:0 0 30px var(--accent)}
+.beat .big{font-family:var(--font-display);font-weight:400;
+  font-size:clamp(2.1rem,6.2vw,4.6rem);line-height:1.04;letter-spacing:-.01em;
+  color:var(--paper);text-shadow:0 0 60px var(--accent),0 0 4px rgba(0,0,0,.55)}
+.beat .sub{font-family:var(--font-ui);font-weight:300;
+  font-size:clamp(.98rem,1.9vw,1.2rem);letter-spacing:.015em;line-height:1.5;
+  color:rgba(245,242,234,.74);margin:1.05em auto 0;max-width:34ch;
+  text-shadow:0 0 24px rgba(0,0,0,.7)}
+.beat .nova{font-family:var(--font-ui);font-weight:500;text-transform:uppercase;
+  font-size:clamp(1.7rem,7.4vw,4.4rem);letter-spacing:.46em;padding-left:.46em;
+  color:#fff;text-shadow:0 0 70px #fff,0 0 24px var(--accent)}
+.beat .became{font-family:var(--font-display);font-style:italic;font-weight:300;
+  font-size:clamp(1.05rem,2.5vw,1.6rem);letter-spacing:.01em;
+  color:rgba(245,242,234,.78);text-shadow:0 0 40px var(--accent),0 0 4px rgba(0,0,0,.5)}
+.beat .kicker{font-family:var(--font-mono);font-weight:400;text-transform:uppercase;
+  font-size:clamp(.62rem,1.5vw,.82rem);letter-spacing:.42em;padding-left:.42em;
+  color:var(--accent);text-shadow:0 0 24px var(--accent)}
+
+/* ---------------- HUD ---------------- */
+#brand{position:fixed;top:clamp(16px,3vh,30px);left:clamp(16px,3vw,34px);z-index:6;
+  font-family:var(--font-mono);font-size:.62rem;letter-spacing:.34em;
+  color:rgba(245,242,234,.6);pointer-events:none;user-select:none}
+#brand b{color:var(--accent);font-weight:400}
+
+#hud{position:fixed;left:0;right:0;bottom:0;z-index:6;pointer-events:none}
+#era{position:absolute;left:clamp(16px,3vw,34px);bottom:34px;
+  font-family:var(--font-display);font-style:italic;font-weight:300;
+  font-size:clamp(.95rem,2vw,1.2rem);color:rgba(245,242,234,.82);
+  text-shadow:0 0 26px rgba(0,0,0,.7);transition:color .4s}
+#years{position:absolute;left:clamp(16px,3vw,34px);bottom:18px;
+  font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;
+  color:var(--accent);text-shadow:0 0 18px rgba(0,0,0,.6)}
+#rail{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(245,242,234,.10)}
+#railfill{height:100%;width:0;background:var(--accent);
+  box-shadow:0 0 12px var(--accent),0 0 3px var(--accent)}
+
+/* scroll hint */
+#scrollhint{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:6;
+  display:flex;flex-direction:column;align-items:center;gap:9px;pointer-events:none;
+  transition:opacity .6s ease;opacity:1}
+#scrollhint.gone{opacity:0}
+#scrollhint span{font-family:var(--font-mono);font-size:.58rem;letter-spacing:.4em;
+  padding-left:.4em;color:rgba(245,242,234,.55)}
+#scrollhint .chev{width:12px;height:12px;border-right:1.5px solid rgba(245,242,234,.55);
+  border-bottom:1.5px solid rgba(245,242,234,.55);transform:rotate(45deg);
+  animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(-3px) rotate(45deg);opacity:.35}
+  50%{transform:translateY(3px) rotate(45deg);opacity:.9}}
+
+/* mute */
+#mute{position:fixed;top:clamp(14px,3vh,28px);right:clamp(14px,3vw,30px);z-index:21;
+  width:42px;height:42px;border-radius:50%;cursor:pointer;
+  background:rgba(10,10,20,.4);color:var(--paper);
+  border:1px solid rgba(245,242,234,.22);backdrop-filter:blur(6px);
+  font-size:1rem;line-height:1;display:grid;place-items:center;
+  transition:border-color .25s,color .25s,background .25s}
+#mute:hover{border-color:var(--accent);color:var(--accent)}
+#mute:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#mute.off{color:rgba(245,242,234,.4)}
+
+/* ---------------- intro ---------------- */
+#intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:8vw;
+  text-align:center;
+  background:radial-gradient(ellipse at 50% 42%,rgba(20,18,40,.35),rgba(3,3,10,.92) 78%);
+  transition:opacity 1.1s ease,visibility 1.1s}
+#intro.gone{opacity:0;visibility:hidden;pointer-events:none}
+.introInner{max-width:720px;transform:translateY(-2vh)}
+#intro .kick{font-family:var(--font-mono);font-size:.66rem;letter-spacing:.5em;
+  padding-left:.5em;text-transform:uppercase;color:var(--accent);margin-bottom:1.6em;
+  text-shadow:0 0 20px var(--accent)}
+#intro h1{font-family:var(--font-display);font-weight:300;
+  font-size:clamp(2.7rem,9vw,6.4rem);line-height:.98;letter-spacing:-.015em;
+  color:var(--paper)}
+#intro h1 em{font-style:italic;font-weight:400;
+  color:transparent;background:linear-gradient(120deg,#fff,var(--accent));
+  -webkit-background-clip:text;background-clip:text}
+#intro .tag{font-family:var(--font-ui);font-weight:300;
+  font-size:clamp(.98rem,2vw,1.18rem);line-height:1.6;
+  color:rgba(245,242,234,.72);margin:1.8em auto 0;max-width:44ch}
+#begin{margin-top:2.6em;cursor:pointer;
+  font-family:var(--font-mono);font-size:.74rem;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--paper);background:transparent;
+  border:1px solid rgba(245,242,234,.4);border-radius:100px;
+  padding:1.05em 2.4em;transition:all .3s ease}
+#begin:hover{background:var(--paper);color:var(--ink);border-color:var(--paper);
+  box-shadow:0 0 60px rgba(245,242,234,.25);transform:translateY(-1px)}
+#begin:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+#intro .fine{font-family:var(--font-mono);font-size:.58rem;letter-spacing:.18em;
+  color:rgba(245,242,234,.4);margin-top:2.4em}
+
+/* ---------------- loader ---------------- */
+#loader{position:fixed;inset:0;z-index:30;display:grid;place-items:center;gap:0;
+  background:var(--ink);transition:opacity .7s ease,visibility .7s}
+#loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+#loader .pulse{width:10px;height:10px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 26px var(--accent);animation:pulse 1.5s ease-in-out infinite;margin-bottom:20px}
+@keyframes pulse{0%,100%{transform:scale(.7);opacity:.4}50%{transform:scale(1.3);opacity:1}}
+#loader .lmsg{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.34em;
+  text-transform:uppercase;color:rgba(245,242,234,.55)}
+#loader .err{max-width:38ch;text-align:center;line-height:1.7;padding:2rem;
+  font-family:var(--font-ui);font-weight:300;font-size:1rem;color:rgba(245,242,234,.85)}
+#loader .err .mono{font-family:var(--font-mono);font-size:.7rem;color:rgba(245,242,234,.5)}
+
+@media (max-width:860px){
+  #brand{display:none}
+  .beat .sub{max-width:28ch}
+}
+@media (prefers-reduced-motion:reduce){
+  #scrollhint .chev{animation:none}
+  #loader .pulse{animation:none}
+}
+</style>
+</head>
+<body class="locked">
+
+<div id="scroll" aria-hidden="true"></div>
+
+<div id="shake"><div id="webgl"></div></div>
+<div id="vignette"></div>
+<div id="grain"></div>
+<div id="flash"></div>
+
+<main id="story" aria-label="Ten billion years, a cosmic story">
+  <div class="beat" data-at="0.035" data-win="0.028">
+    <p class="lead">Ten billion years, in a single scroll.</p>
+    <p class="sub">This is a story about where your atoms have been.</p>
+  </div>
+  <div class="beat" data-at="0.11" data-win="0.05">
+    <p class="big">It begins with a cloud.</p>
+    <p class="sub">Cold. Immense. Adrift for a hundred million years.</p>
+  </div>
+  <div class="beat" data-at="0.24" data-win="0.05">
+    <p class="big">Then &mdash; a whisper of gravity.</p>
+    <p class="sub">And the whole cloud begins to fall inward.</p>
+  </div>
+  <div class="beat" data-at="0.36" data-win="0.05">
+    <p class="big">You are inside a galaxy.</p>
+    <p class="sub">One of a hundred billion, each turning in the dark.</p>
+  </div>
+  <div class="beat" data-at="0.48" data-win="0.045">
+    <p class="big">The core ignites.</p>
+    <p class="sub">First light. A star is born.</p>
+  </div>
+  <div class="beat" data-at="0.60" data-win="0.05">
+    <p class="big">For an age, it burns.</p>
+    <p class="sub">Then it swells &mdash; vast, and red, and restless.</p>
+  </div>
+  <div class="beat" data-at="0.715" data-win="0.045">
+    <p class="big">The great fire falters.</p>
+    <p class="sub">The fuel is almost gone.</p>
+  </div>
+  <div class="beat" data-at="0.775" data-win="0.03">
+    <p class="lead dim">And then &mdash;</p>
+  </div>
+  <div class="beat" data-at="0.805" data-win="0.022">
+    <p class="nova">Supernova</p>
+  </div>
+  <div class="beat" data-at="0.90" data-win="0.034">
+    <p class="big">The star is gone.</p>
+    <p class="sub">But everything it forged is set loose &mdash; carbon, oxygen, iron.</p>
+  </div>
+  <div class="beat above hold" data-at="0.965" data-win="0.03">
+    <p class="became">they became rivers, mountains, eyes &mdash;</p>
+  </div>
+  <div class="beat below hold" data-at="0.985" data-win="0.02">
+    <p class="kicker">you are made of stars</p>
+  </div>
+</main>
+
+<div id="brand"><b>&#10022;</b>&nbsp;&nbsp;TEN&middot;BILLION&middot;YEARS</div>
+
+<aside id="hud">
+  <div id="era">before the beginning</div>
+  <div id="years">0 years</div>
+  <div id="rail"><div id="railfill"></div></div>
+</aside>
+
+<div id="scrollhint"><span>SCROLL</span><div class="chev"></div></div>
+
+<button id="mute" title="Toggle sound (M)" aria-label="Toggle sound">&#9834;</button>
+
+<section id="intro">
+  <div class="introInner">
+    <div class="kick">a journey of ten billion years</div>
+    <h1>You are made<br><em>of stars.</em></h1>
+    <p class="tag">A short film about where your atoms have been &mdash; a cold cloud, its collapse, a galaxy turning, first light, the long burn, and the supernova that scattered you across the sky.</p>
+    <button id="begin">Begin the journey</button>
+    <div class="fine">HEADPHONES ON &middot; SCROLL TO MOVE THROUGH TIME &middot; v1.1.0</div>
+  </div>
+</section>
+
+<div id="loader"><div class="pulse"></div><div class="lmsg">aligning the stars&hellip;</div></div>
+
+<script>
+/* boot watchdog + graceful error surface (runs even if the module stalls) */
+window.__booted=false;
+setTimeout(function(){
+  if(!window.__booted){var l=document.getElementById('loader');
+    if(l){l.innerHTML='<div class="err">Couldn\u2019t load the 3D engine from the CDN.<br>Check your connection and reload.</div>';}}
+},9000);
+window.addEventListener('error',function(e){
+  var l=document.getElementById('loader');
+  if(l&&!l.classList.contains('hidden')){
+    l.innerHTML='<div class="err">Something interrupted the launch.<br>Please reload. <span class="mono">('+((e&&e.message)||'error')+')</span></div>';
+  }
+});
+try{if('scrollRestoration'in history)history.scrollRestoration='manual';window.scrollTo(0,0);}catch(_){}
+</script>
+
+<script type="module">
