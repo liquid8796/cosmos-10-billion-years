@@ -66,9 +66,13 @@ https://vercel.com/new/clone?repository-url=https://github.com/YOUR_USER/ten-bil
 ```
 
 ### What `vercel.json` does
+- **Install**: skipped (`installCommand` is a no-op) — the project has zero npm
+  dependencies, so there is nothing to install. This also keeps builds fast and
+  removes the dependency-install step as a point of failure.
 - **Build**: runs `bash build.sh`, which regenerates `public/index.html` from
-  `src/` + `build/` and re-validates it. **Output**: `public/`, so only the page
-  itself is served — the source tree is never exposed.
+  `src/` + `build/` and validates the engine with `node --check` (uses only bash
+  + coreutils + node, so it runs anywhere). **Output**: `public/`, so only the
+  page itself is served — the source tree is never exposed.
 - **Headers**: a Content-Security-Policy scoped to exactly what the page uses
   (self + `cdn.jsdelivr.net` for scripts, Google Fonts for styles/fonts,
   `data:` for the inline favicon and film-grain), plus `X-Content-Type-Options`,

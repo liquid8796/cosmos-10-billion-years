@@ -1,6 +1,6 @@
 {
   "name": "ten-billion-years",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "An interactive, scroll-driven cosmic short film with procedural sound: the life of a star, from a cold cloud to the supernova that made you.",
   "keywords": [
@@ -13,7 +13,6 @@
     "creative-coding"
   ],
   "license": "MIT",
-  "type": "module",
   "scripts": {
     "start": "npx --yes serve public -l 3000",
     "serve": "npx --yes serve public -l 3000",
